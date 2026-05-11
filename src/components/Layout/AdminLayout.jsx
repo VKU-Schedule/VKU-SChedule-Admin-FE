@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
-import { Layout, Menu } from 'antd'
+import { Layout, Menu, Button, Dropdown, Avatar } from 'antd'
 import {
     DashboardOutlined,
     UploadOutlined,
     BookOutlined,
-    TableOutlined
+    TableOutlined,
+    UserOutlined,
+    LogoutOutlined,
+    TeamOutlined,
+    BarChartOutlined
 } from '@ant-design/icons'
 
 const { Header, Sider, Content } = Layout
@@ -14,6 +18,8 @@ const AdminLayout = () => {
     const [collapsed, setCollapsed] = useState(false)
     const navigate = useNavigate()
     const location = useLocation()
+
+    const admin = JSON.parse(localStorage.getItem('admin') || '{}')
 
     const menuItems = [
         {
@@ -35,12 +41,36 @@ const AdminLayout = () => {
             key: '/view-schedules',
             icon: <TableOutlined />,
             label: 'Xem Lịch Học'
+        },
+        {
+            key: '/manage-admins',
+            icon: <TeamOutlined />,
+            label: 'Quản Lý Admin'
+        },
+        {
+            key: '/sentiment-dashboard',
+            icon: <BarChartOutlined />,
+            label: 'Phân Tích Cảm Xúc'
         }
     ]
 
     const handleMenuClick = ({ key }) => {
         navigate(key)
     }
+
+    const handleLogout = () => {
+        localStorage.removeItem('admin')
+        navigate('/login')
+    }
+
+    const userMenuItems = [
+        {
+            key: 'logout',
+            icon: <LogoutOutlined />,
+            label: 'Đăng xuất',
+            onClick: handleLogout
+        }
+    ]
 
     return (
         <Layout style={{ minHeight: '100vh' }}>
@@ -73,6 +103,12 @@ const AdminLayout = () => {
                     justifyContent: 'space-between'
                 }}>
                     <h2 style={{ margin: 0 }}>Hệ Thống Quản Trị Lịch Học VKU</h2>
+                    <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
+                        <Button type="text" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Avatar icon={<UserOutlined />} />
+                            <span>{admin.fullName || admin.username}</span>
+                        </Button>
+                    </Dropdown>
                 </Header>
                 <Content style={{ margin: '24px 16px', padding: 24, background: '#fff' }}>
                     <Outlet />
