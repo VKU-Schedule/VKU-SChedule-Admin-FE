@@ -8,7 +8,8 @@ import {
     TableOutlined,
     UserOutlined,
     LogoutOutlined,
-    TeamOutlined
+    TeamOutlined,
+    BarChartOutlined
 } from '@ant-design/icons'
 
 const { Header, Sider, Content } = Layout
@@ -45,6 +46,11 @@ const AdminLayout = () => {
             key: '/manage-admins',
             icon: <TeamOutlined />,
             label: 'Quản Lý Admin'
+        },
+        {
+            key: '/sentiment-dashboard',
+            icon: <BarChartOutlined />,
+            label: 'Phân Tích Cảm Xúc'
         }
     ]
 

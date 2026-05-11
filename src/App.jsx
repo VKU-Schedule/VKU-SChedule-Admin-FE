@@ -6,6 +6,7 @@ import ImportSchedule from './pages/ImportSchedule'
 import ImportCourses from './pages/ImportCourses'
 import ViewSchedules from './pages/ViewSchedules'
 import ManageAdmins from './pages/ManageAdmins'
+import SentimentDashboard from './pages/SentimentDashboard'
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -27,6 +28,7 @@ function App() {
             }>
                 <Route index element={<Navigate to="/dashboard" replace />} />
                 <Route path="dashboard" element={<Dashboard />} />
+                <Route path="sentiment-dashboard" element={<SentimentDashboard />} />
                 <Route path="import-schedule" element={<ImportSchedule />} />
                 <Route path="import-courses" element={<ImportCourses />} />
                 <Route path="view-schedules" element={<ViewSchedules />} />
