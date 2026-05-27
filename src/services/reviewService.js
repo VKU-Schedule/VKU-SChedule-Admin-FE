@@ -36,6 +36,21 @@ export const getInsights = (subject = null, lecture = null) => {
 }
 
 /**
+ * Lấy danh sách review theo môn học và giảng viên (có phân trang)
+ * @param {string|null} subject - Tên môn học (tùy chọn)
+ * @param {string|null} lecture - Tên giảng viên (tùy chọn)
+ * @param {number} page - Trang hiện tại (bắt đầu từ 1)
+ * @param {number} size - Số lượng mỗi trang
+ * @returns {Promise} Response chứa { reviews, pagination }
+ */
+export const getReviews = (subject = null, lecture = null, page = 1, size = 20) => {
+  const params = { page, size }
+  if (subject) params.subject = subject
+  if (lecture) params.lecture = lecture
+  return reviewApi.get('/api/reviews', { params })
+}
+
+/**
  * Lấy danh sách tất cả môn học đang có review trong hệ thống
  * @returns {Promise} Response chứa mảng { subject, totalReviews }
  */
