@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Card, Button, Alert, Typography, Space, Spin } from 'antd'
-import { BulbOutlined, WarningOutlined } from '@ant-design/icons'
+import { useState, useEffect } from 'react'
+import { Card, Button, Alert, Tag, Typography, Space, Spin } from 'antd'
+import { BulbOutlined, WarningOutlined, GlobalOutlined, BookOutlined, UserOutlined } from '@ant-design/icons'
 import { getInsights } from '../../services/reviewService'
 
 const { Paragraph, Text } = Typography
@@ -16,6 +16,28 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
     const [insights, setInsights] = useState(null)
     const [warnings, setWarnings] = useState([])
     const [error, setError] = useState(null)
+
+    // Reset insight khi filter thay đổi
+    useEffect(() => {
+        setInsights(null)
+        setWarnings([])
+        setError(null)
+    }, [subject, lecture])
+
+    // Xác định context hiện tại để hiển thị và hướng dẫn người dùng
+    const isFiltered = subject || lecture
+    const contextLabel = (() => {
+        if (subject && lecture) return `${subject} — ${lecture}`
+        if (subject) return subject
+        if (lecture) return lecture
+        return null
+    })()
+
+    const insightTitle = isFiltered ? 'Nhận xét chi tiết' : 'Nhận xét tổng quan'
+
+    const placeholderText = isFiltered
+        ? `Nhấn "Tạo Insight" để nhận phân tích chi tiết về ${contextLabel}.`
+        : 'Nhấn "Tạo Insight" để nhận phân tích tổng quan toàn bộ dữ liệu đánh giá.'
 
     const handleGenerateInsight = async () => {
         setLoading(true)
@@ -44,6 +66,19 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
                 <Space>
                     <BulbOutlined style={{ color: '#faad14' }} />
                     <span>Phân Tích AI</span>
+                    {isFiltered ? (
+                        <Tag
+                            icon={subject && lecture ? <BookOutlined /> : subject ? <BookOutlined /> : <UserOutlined />}
+                            color="blue"
+                            style={{ marginLeft: 4 }}
+                        >
+                            {contextLabel}
+                        </Tag>
+                    ) : (
+                        <Tag icon={<GlobalOutlined />} color="default" style={{ marginLeft: 4 }}>
+                            Tổng quan
+                        </Tag>
+                    )}
                 </Space>
             }
             style={{ borderRadius: 8, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}
@@ -77,14 +112,21 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
                 <Space direction="vertical" style={{ width: '100%' }} size={12}>
                     <div
                         style={{
-                            background: '#f6ffed',
-                            border: '1px solid #b7eb8f',
+                            background: isFiltered ? '#e6f4ff' : '#f6ffed',
+                            border: `1px solid ${isFiltered ? '#91caff' : '#b7eb8f'}`,
                             borderRadius: 6,
                             padding: '12px 16px',
                         }}
                     >
-                        <Text strong style={{ display: 'block', marginBottom: 6, color: '#389e0d' }}>
-                            Nhận xét tổng quan
+                        <Text
+                            strong
+                            style={{
+                                display: 'block',
+                                marginBottom: 6,
+                                color: isFiltered ? '#0958d9' : '#389e0d',
+                            }}
+                        >
+                            {insightTitle}
                         </Text>
                         <Paragraph style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{insights}</Paragraph>
                     </div>
@@ -110,7 +152,7 @@ const InsightPanel = ({ subject = null, lecture = null }) => {
 
             {!loading && !insights && !error && (
                 <div style={{ textAlign: 'center', padding: '24px 0', color: '#999' }}>
-                    Nhấn "Tạo Insight" để nhận phân tích từ AI về dữ liệu đánh giá hiện tại.
+                    {placeholderText}
                 </div>
             )}
         </Card>

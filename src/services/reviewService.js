@@ -35,4 +35,29 @@ export const getInsights = (subject = null, lecture = null) => {
   return reviewApi.get('/api/reviews/insights', { params })
 }
 
+/**
+ * Lấy danh sách tất cả môn học đang có review trong hệ thống
+ * @returns {Promise} Response chứa mảng { subject, totalReviews }
+ */
+export const getAllSubjects = () => {
+  return reviewApi.get('/api/subjects')
+}
+
+/**
+ * Lấy danh sách giảng viên theo môn học cụ thể
+ * @param {string} subject - Tên môn học
+ * @returns {Promise} Response chứa mảng { lecture, totalReviews }
+ */
+export const getLecturesBySubject = (subject) => {
+  return reviewApi.get('/api/subjects/lectures', { params: { subject } })
+}
+
+/**
+ * Lấy danh sách tất cả giảng viên đang có review trong hệ thống
+ * @returns {Promise} Response chứa mảng { lecture, totalReviews }
+ */
+export const getAllLectures = () => {
+  return reviewApi.get('/api/lectures')
+}
+
 export default reviewApi

@@ -5,7 +5,7 @@ import StatsCard from '../components/sentiment/StatsCard'
 import SentimentPieChart from '../components/sentiment/SentimentPieChart'
 import AspectBarChart from '../components/sentiment/AspectBarChart'
 import InsightPanel from '../components/sentiment/InsightPanel'
-import { getStats } from '../services/reviewService'
+import { getStats, getAllSubjects, getLecturesBySubject, getAllLectures } from '../services/reviewService'
 
 const { Title } = Typography
 const { Option } = Select
@@ -18,6 +18,48 @@ const SentimentDashboard = () => {
     // Filters
     const [subject, setSubject] = useState(null)
     const [lecture, setLecture] = useState(null)
+
+    // Filter options from API
+    const [subjects, setSubjects] = useState([])
+    const [lectures, setLectures] = useState([])
+    const [filtersLoading, setFiltersLoading] = useState(true)
+
+    // Fetch danh sách môn học khi mount
+    useEffect(() => {
+        const fetchSubjects = async () => {
+            try {
+                const res = await getAllSubjects()
+                setSubjects(res.data)
+            } catch {
+                // Không block UI nếu lỗi, giữ danh sách rỗng
+            }
+        }
+        fetchSubjects()
+    }, [])
+
+    // Fetch giảng viên: nếu đã chọn môn → lấy theo môn, ngược lại lấy tất cả
+    useEffect(() => {
+        const fetchLectures = async () => {
+            setFiltersLoading(true)
+            try {
+                const res = subject
+                    ? await getLecturesBySubject(subject)
+                    : await getAllLectures()
+                setLectures(res.data)
+            } catch {
+                setLectures([])
+            } finally {
+                setFiltersLoading(false)
+            }
+        }
+        fetchLectures()
+    }, [subject])
+
+    // Khi đổi môn học, reset giảng viên đang chọn nếu không còn trong danh sách mới
+    const handleSubjectChange = (value) => {
+        setSubject(value ?? null)
+        setLecture(null)
+    }
 
     // Fetch stats from API
     const fetchStats = async () => {
@@ -76,22 +118,29 @@ const SentimentDashboard = () => {
                         border: '1px solid #e8e8e8',
                     }}
                 >
-                    <Space size={16}>
+                    <Space size={16} wrap>
                         <div>
                             <label style={{ display: 'block', marginBottom: 6, fontWeight: 500 }}>
                                 Môn học
                             </label>
                             <Select
                                 placeholder="Tất cả môn học"
-                                style={{ width: 220 }}
+                                style={{ width: 240 }}
                                 allowClear
+                                showSearch
+                                optionFilterProp="children"
                                 value={subject}
-                                onChange={setSubject}
+                                onChange={handleSubjectChange}
+                                loading={subjects.length === 0 && filtersLoading}
                             >
-                                {/* TODO: Populate from API or static list */}
-                                <Option value="Lập trình Web">Lập trình Web</Option>
-                                <Option value="Cơ sở dữ liệu">Cơ sở dữ liệu</Option>
-                                <Option value="Mạng máy tính">Mạng máy tính</Option>
+                                {subjects.map((s) => (
+                                    <Option key={s.subject} value={s.subject}>
+                                        {s.subject}
+                                        <span style={{ color: '#999', fontSize: 12, marginLeft: 6 }}>
+                                            ({s.totalReviews})
+                                        </span>
+                                    </Option>
+                                ))}
                             </Select>
                         </div>
 
@@ -100,16 +149,23 @@ const SentimentDashboard = () => {
                                 Giảng viên
                             </label>
                             <Select
-                                placeholder="Tất cả giảng viên"
-                                style={{ width: 220 }}
+                                placeholder={subject ? `Giảng viên dạy ${subject}` : 'Tất cả giảng viên'}
+                                style={{ width: 240 }}
                                 allowClear
+                                showSearch
+                                optionFilterProp="children"
                                 value={lecture}
-                                onChange={setLecture}
+                                onChange={(val) => setLecture(val ?? null)}
+                                loading={filtersLoading}
                             >
-                                {/* TODO: Populate from API or static list */}
-                                <Option value="Nguyễn Văn A">Nguyễn Văn A</Option>
-                                <Option value="Trần Thị B">Trần Thị B</Option>
-                                <Option value="Lê Văn C">Lê Văn C</Option>
+                                {lectures.map((l) => (
+                                    <Option key={l.lecture} value={l.lecture}>
+                                        {l.lecture}
+                                        <span style={{ color: '#999', fontSize: 12, marginLeft: 6 }}>
+                                            ({l.totalReviews})
+                                        </span>
+                                    </Option>
+                                ))}
                             </Select>
                         </div>
                     </Space>
