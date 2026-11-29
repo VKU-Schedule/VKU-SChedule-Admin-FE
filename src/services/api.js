@@ -1,7 +1,8 @@
 import axios from 'axios'
 import { mockAdminAPI } from './mockApi'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081'
+// Mọi API đi qua API Gateway (VKU-Schedule-API-Gateway)
+const API_BASE_URL = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8080'
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 const api = axios.create({

@@ -1,0 +1,12 @@
+services:
+  admin-web:
+    build:
+      context: .
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+        VITE_API_GATEWAY_URL: ${VITE_API_GATEWAY_URL:-http://localhost:8080}
+        VITE_USE_MOCK: ${VITE_USE_MOCK:-true}
+    container_name: vku-admin-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
