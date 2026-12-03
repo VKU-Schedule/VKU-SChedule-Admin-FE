@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Card, Upload, Button, message, Alert, Progress } from 'antd'
 import { UploadOutlined, InboxOutlined } from '@ant-design/icons'
 import { adminAPI } from '../services/api'
+import { getErrorMessage } from '../services/httpClient'
 
 const { Dragger } = Upload
 
@@ -40,7 +41,7 @@ const ImportSchedule = () => {
             message.error('Có lỗi xảy ra khi import')
             setResult({
                 type: 'error',
-                message: error.response?.data?.message || error.message
+                message: getErrorMessage(error, 'Có lỗi xảy ra khi import')
             })
         } finally {
             setUploading(false)

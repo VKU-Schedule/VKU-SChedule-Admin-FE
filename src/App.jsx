@@ -7,11 +7,12 @@ import ImportCourses from './pages/ImportCourses'
 import ViewSchedules from './pages/ViewSchedules'
 import ManageAdmins from './pages/ManageAdmins'
 import SentimentDashboard from './pages/SentimentDashboard'
+import { getStoredAccount } from './services/httpClient'
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
-    const admin = localStorage.getItem('admin')
-    if (!admin) {
+    // Cần token còn hạn (dữ liệu đăng nhập cũ không có token thì phải đăng nhập lại)
+    if (!getStoredAccount()) {
         return <Navigate to="/login" replace />
     }
     return children

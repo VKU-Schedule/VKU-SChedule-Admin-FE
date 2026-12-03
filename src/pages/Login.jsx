@@ -3,6 +3,7 @@ import { Form, Input, Button, Card, message } from 'antd'
 import { UserOutlined, LockOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { adminAPI } from '../services/api'
+import { AUTH_STORAGE_KEY, getErrorMessage } from '../services/httpClient'
 
 const Login = () => {
     const [loading, setLoading] = useState(false)
@@ -12,11 +13,12 @@ const Login = () => {
         setLoading(true)
         try {
             const response = await adminAPI.login(values)
-            localStorage.setItem('admin', JSON.stringify(response.data))
+            // response.data = thông tin admin + token (JWT) + expiresAt
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(response.data))
             message.success('Đăng nhập thành công!')
             navigate('/dashboard')
         } catch (error) {
-            message.error(error.response?.data || 'Đăng nhập thất bại!')
+            message.error(getErrorMessage(error, 'Đăng nhập thất bại!'))
         } finally {
             setLoading(false)
         }

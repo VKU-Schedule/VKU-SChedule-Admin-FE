@@ -63,7 +63,10 @@ export const mockAdminAPI = {
           username: 'admin',
           fullName: 'Administrator',
           email: 'admin@vku.edu.vn',
-          isActive: true
+          isActive: true,
+          // Như kết quả POST /api/admin/auth/login: token giả (chế độ mock không gọi gateway)
+          token: 'mock-token',
+          expiresAt: '2099-01-01T00:00:00Z'
         }
       }
     }
