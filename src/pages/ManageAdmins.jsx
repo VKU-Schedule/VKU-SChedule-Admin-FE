@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Card, Table, Button, Modal, Form, Input, Space, message, Tag, Popconfirm } from 'antd'
 import { PlusOutlined, DeleteOutlined, StopOutlined, CheckOutlined } from '@ant-design/icons'
 import { adminAPI } from '../services/api'
+import { getErrorMessage } from '../services/httpClient'
 
 const ManageAdmins = () => {
     const [admins, setAdmins] = useState([])
@@ -33,7 +34,7 @@ const ManageAdmins = () => {
             form.resetFields()
             fetchAdmins()
         } catch (error) {
-            message.error(error.response?.data || 'Tạo admin thất bại!')
+            message.error(getErrorMessage(error, 'Tạo admin thất bại!'))
         }
     }
 

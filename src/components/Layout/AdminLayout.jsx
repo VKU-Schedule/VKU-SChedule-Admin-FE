@@ -11,6 +11,7 @@ import {
     TeamOutlined,
     BarChartOutlined
 } from '@ant-design/icons'
+import { clearStoredAccount, getStoredAccount } from '../../services/httpClient'
 
 const { Header, Sider, Content } = Layout
 
@@ -19,7 +20,7 @@ const AdminLayout = () => {
     const navigate = useNavigate()
     const location = useLocation()
 
-    const admin = JSON.parse(localStorage.getItem('admin') || '{}')
+    const admin = getStoredAccount() || {}
 
     const menuItems = [
         {
@@ -59,7 +60,7 @@ const AdminLayout = () => {
     }
 
     const handleLogout = () => {
-        localStorage.removeItem('admin')
+        clearStoredAccount()
         navigate('/login')
     }
 

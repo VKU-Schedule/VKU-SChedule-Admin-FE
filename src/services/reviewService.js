@@ -1,14 +1,6 @@
-import axios from 'axios'
+import { createClient } from './httpClient'
 
-// Mọi API đi qua API Gateway (VKU-Schedule-API-Gateway)
-const REVIEW_BE_URL = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8080'
-
-const reviewApi = axios.create({
-  baseURL: REVIEW_BE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-})
+const reviewApi = createClient()
 
 /**
  * Lấy thống kê sentiment và aspect distribution

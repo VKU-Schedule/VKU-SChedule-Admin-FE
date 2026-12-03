@@ -1,16 +1,12 @@
-import axios from 'axios'
 import { mockAdminAPI } from './mockApi'
+import { clientTimeout, createClient, IMPORT_TIMEOUT_MS } from './httpClient'
 
-// Mọi API đi qua API Gateway (VKU-Schedule-API-Gateway)
-const API_BASE_URL = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8080'
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
-const api = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  }
-})
+const api = createClient()
+
+// Import Excel: gateway cho route import 120 s (data-processor + đồng bộ Scheduling / Search)
+const importApi = createClient({ timeout: clientTimeout(IMPORT_TIMEOUT_MS) })
 
 // Helper to switch between mock and real API
 const useMockOrReal = (mockFn, realFn) => {
@@ -25,7 +21,7 @@ export const adminAPI = {
     () => {
       const formData = new FormData()
       formData.append('file', file)
-      return api.post('/api/admin/schedules/import', formData, {
+      return importApi.post('/api/admin/schedules/import', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
     }
@@ -37,7 +33,7 @@ export const adminAPI = {
     () => {
       const formData = new FormData()
       formData.append('file', file)
-      return api.post('/api/admin/courses/import', formData, {
+      return importApi.post('/api/admin/courses/import', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
     }
