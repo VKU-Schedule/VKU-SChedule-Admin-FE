@@ -1,7 +1,53 @@
-import { mockSchedules, mockImportResponse } from './mockData'
+import {
+  mockSchedules,
+  mockImportResponse,
+  mockSchedulingJobs,
+  mockSucceededResult,
+  MOCK_LOADED_AT
+} from './mockData'
 
 // Simulate API delay
 const delay = (ms = 500) => new Promise(resolve => setTimeout(resolve, ms))
+
+const JOB_STEPS = ['guardrail', 'parse', 'sa', 'review_stats', 'scheduler']
+
+// Job "live" trong mock: chờ queuedFor giây, rồi chạy qua từng bước trong runFor giây rồi xong,
+// để thử tự làm mới của trang lịch sử xếp lịch.
+const advanceMockJob = (job) => {
+  const { live, ...rest } = job
+  if (!live) return rest
+  const t = (Date.now() - MOCK_LOADED_AT) / 1000
+  if (t < live.queuedFor) return { ...rest, status: 'queued', position: 0, step: null }
+  const startedAt = live.queuedFor ? new Date(MOCK_LOADED_AT + live.queuedFor * 1000).toISOString() : rest.started_at
+  const run = Date.now() - new Date(startedAt).getTime()
+  if (run < live.runFor * 1000) {
+    const step = JOB_STEPS[Math.min(JOB_STEPS.length - 1, Math.floor(run / (live.runFor * 1000 / JOB_STEPS.length)))]
+    return { ...rest, status: 'running', position: null, step, started_at: startedAt }
+  }
+  const finished = new Date(new Date(startedAt).getTime() + live.runFor * 1000)
+  return {
+    ...rest,
+    status: 'succeeded',
+    position: null,
+    step: null,
+    started_at: startedAt,
+    finished_at: finished.toISOString(),
+    elapsed_ms: live.runFor * 1000,
+    schedule_count: mockSucceededResult.schedules.length,
+    result: { ...mockSucceededResult, prompt: rest.prompt }
+  }
+}
+
+const SUMMARY_DROP = ['pinned', 'preferences_given', 'result']
+const toSummary = (job) => {
+  const summary = { ...job }
+  SUMMARY_DROP.forEach((key) => delete summary[key])
+  if (summary.error) {
+    const { body, ...error } = summary.error
+    summary.error = error
+  }
+  return summary
+}
 
 // Mock Admin APIs
 export const mockAdminAPI = {
@@ -113,6 +159,36 @@ export const mockAdminAPI = {
   deleteAdmin: async (id) => {
     await delay()
     return { data: { success: true } }
+  },
+
+  getSchedulingJobs: async ({ page = 0, size = 20, status, type, user } = {}) => {
+    await delay(300)
+    const needle = (user || '').trim().toLowerCase()
+    const items = mockSchedulingJobs
+      .map(advanceMockJob)
+      .filter((job) => !status || job.status === status)
+      .filter((job) => !type || job.type === type)
+      .filter((job) => !needle || job.user_email.toLowerCase().includes(needle) || String(job.user_id).includes(needle))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    return {
+      data: {
+        items: items.slice(page * size, (page + 1) * size).map(toSummary),
+        total: items.length,
+        page,
+        size
+      }
+    }
+  },
+
+  getSchedulingJob: async (id) => {
+    await delay(300)
+    const job = mockSchedulingJobs.find((j) => j.id === id)
+    if (!job) {
+      const error = new Error('Không tìm thấy job')
+      error.response = { status: 404, data: { error: 'not_found', message: 'Không tìm thấy job' } }
+      throw error
+    }
+    return { data: advanceMockJob(job) }
   },
 
   toggleActive: async (id) => {

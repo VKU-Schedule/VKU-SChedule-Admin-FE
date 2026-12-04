@@ -9,7 +9,8 @@ import {
     UserOutlined,
     LogoutOutlined,
     TeamOutlined,
-    BarChartOutlined
+    BarChartOutlined,
+    HistoryOutlined
 } from '@ant-design/icons'
 import { clearStoredAccount, getStoredAccount } from '../../services/httpClient'
 
@@ -42,6 +43,11 @@ const AdminLayout = () => {
             key: '/view-schedules',
             icon: <TableOutlined />,
             label: 'Xem Lịch Học'
+        },
+        {
+            key: '/scheduling-history',
+            icon: <HistoryOutlined />,
+            label: 'Lịch sử xếp lịch'
         },
         {
             key: '/manage-admins',

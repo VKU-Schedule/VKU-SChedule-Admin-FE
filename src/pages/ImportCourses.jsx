@@ -80,7 +80,7 @@ const ImportCourses = () => {
                             <p>1. File phải là định dạng Excel (.xlsx)</p>
                             <p>2. File phải chứa thông tin: Năm học, Học kỳ, Khóa, Lớp, Môn học</p>
                             <p>3. Dữ liệu sẽ được tự động phân loại và lưu vào database</p>
-                            <p>4. Môn học sẽ được index vào Elasticsearch để tìm kiếm</p>
+                            <p>4. Môn học sẽ được index vào Meilisearch (trong User Service) để sinh viên tìm kiếm</p>
                         </div>
                     }
                     type="info"

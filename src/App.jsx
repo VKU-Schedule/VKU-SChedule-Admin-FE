@@ -7,6 +7,7 @@ import ImportCourses from './pages/ImportCourses'
 import ViewSchedules from './pages/ViewSchedules'
 import ManageAdmins from './pages/ManageAdmins'
 import SentimentDashboard from './pages/SentimentDashboard'
+import SchedulingHistory from './pages/SchedulingHistory'
 import { getStoredAccount } from './services/httpClient'
 
 // Protected Route Component
@@ -33,6 +34,7 @@ function App() {
                 <Route path="import-schedule" element={<ImportSchedule />} />
                 <Route path="import-courses" element={<ImportCourses />} />
                 <Route path="view-schedules" element={<ViewSchedules />} />
+                <Route path="scheduling-history" element={<SchedulingHistory />} />
                 <Route path="manage-admins" element={<ManageAdmins />} />
             </Route>
         </Routes>
