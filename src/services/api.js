@@ -5,7 +5,8 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 const api = createClient()
 
-// Import Excel: gateway cho route import 120 s (data-processor + đồng bộ Scheduling / Search)
+// Import Excel: gateway cho route import 120 s (User Service tự đọc Excel, đồng bộ lớp sang Scheduling Service
+// và index môn học vào Meilisearch)
 const importApi = createClient({ timeout: clientTimeout(IMPORT_TIMEOUT_MS) })
 
 // Helper to switch between mock and real API
@@ -73,6 +74,23 @@ export const adminAPI = {
   deleteAdmin: (id) => useMockOrReal(
     () => mockAdminAPI.deleteAdmin(id),
     () => api.delete(`/api/admin/auth/admins/${id}`)
+  )(),
+
+  // Lịch sử xếp lịch của mọi sinh viên (Scheduling Service, Mongo scheduling_jobs), mới nhất trước.
+  // params: { page (từ 0), size, status, type, user (một phần email hoặc id sinh viên) }
+  getSchedulingJobs: (params = {}) => useMockOrReal(
+    () => mockAdminAPI.getSchedulingJobs(params),
+    () => {
+      const query = Object.fromEntries(
+        Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== '')
+      )
+      return api.get('/api/admin/scheduling/jobs', { params: query })
+    }
+  )(),
+
+  getSchedulingJob: (id) => useMockOrReal(
+    () => mockAdminAPI.getSchedulingJob(id),
+    () => api.get(`/api/admin/scheduling/jobs/${encodeURIComponent(id)}`)
   )(),
 
   toggleActive: (id) => useMockOrReal(
