@@ -335,6 +335,8 @@ for (let i = 0; i < 20; i++) {
     courses: i % 2 ? courses3 : [{ name: JAVA }, { name: MMT }],
     prompt: i % 2 ? 'Không học thứ 7, ưu tiên buổi sáng' : 'Học ít ngày nhất có thể, nghỉ trưa',
     preferences_given: i % 4 === 1,
+    use_reviews: i % 3 !== 2,
+    weights: i % 5 === 0 ? { teacher: 8, review: 8 } : null,
     created_at: ago(start), started_at: ago(start - 1), finished_at: ago(start - 9),
     elapsed_ms: 8000 + i * 37.5,
     schedule_count: failed ? null : 3,
