@@ -50,6 +50,7 @@ const PIPELINE_LABELS = {
     parser: 'Model phân tích prompt',
     sa: 'Phân tích cảm xúc (SA)',
     review_stats: 'Thống kê review',
+    review: 'Lọc theo đánh giá',
     elapsed_ms: 'Tổng thời gian'
 }
 
@@ -64,7 +65,8 @@ const VALUE_LABELS = {
     seconds: 'giây',
     skipped: 'bỏ qua',
     filled: 'đã điền',
-    rows: 'số dòng'
+    rows: 'số dòng',
+    enabled: 'bật'
 }
 
 const renderScalar = (value) => {
@@ -232,6 +234,16 @@ const JobDetail = ({ job }) => {
                 <Descriptions.Item label="Số phương án">{job.schedule_count ?? '—'}</Descriptions.Item>
                 <Descriptions.Item label="Dùng preferences đã lưu">
                     {job.preferences_given ? 'Có (bỏ qua Guardrail và model)' : 'Không'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Lọc theo đánh giá">
+                    {job.use_reviews === false ? 'Tắt (không gọi Review Service)' : 'Bật'}
+                </Descriptions.Item>
+                <Descriptions.Item label="Trọng số CP-SAT" span={2}>
+                    {job.weights && Object.keys(job.weights).length
+                        ? Object.entries(job.weights).map(([key, value]) => (
+                            <Tag key={key} color="orange" style={{ marginBottom: 4 }}>{key}: {value}</Tag>
+                        ))
+                        : 'Mặc định'}
                 </Descriptions.Item>
             </Descriptions>
 
