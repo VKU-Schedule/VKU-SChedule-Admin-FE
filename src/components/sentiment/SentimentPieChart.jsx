@@ -1,59 +1,75 @@
+import { useRef } from 'react'
 import { Pie } from '@ant-design/charts'
 import { Card, Empty } from 'antd'
-
-const SENTIMENT_CONFIG = {
-    positive: { label: 'Tích cực', color: '#52c41a' },
-    negative: { label: 'Tiêu cực', color: '#ff4d4f' },
-    neutral: { label: 'Trung lập', color: '#8c8c8c' },
-}
+import { CARD_STYLE, SENTIMENTS, SENTIMENT_COLOR_SCALE, SENTIMENT_CONFIG, sentimentKeyFromLabel } from './constants'
 
 /**
- * SentimentPieChart - Biểu đồ tròn phân bố sentiment
+ * SentimentPieChart - Biểu đồ vành khuyên phân bố cảm xúc; tổng số đánh giá ở giữa.
  *
- * @param {object} sentimentDistribution - Dữ liệu từ API: { positive: {count, percentage}, ... }
+ * @param {object} sentimentDistribution - Từ API: { positive: {count, percentage}, ... }
+ * @param {function} onSelect - Gọi với key cảm xúc khi bấm vào một phần
  */
-const SentimentPieChart = ({ sentimentDistribution = {} }) => {
-    const data = Object.entries(sentimentDistribution).map(([key, val]) => ({
-        type: SENTIMENT_CONFIG[key]?.label ?? key,
-        value: val?.count ?? 0,
-        color: SENTIMENT_CONFIG[key]?.color ?? '#ccc',
-    }))
+const SentimentPieChart = ({ sentimentDistribution = {}, onSelect }) => {
+    const onSelectRef = useRef(onSelect)
+    onSelectRef.current = onSelect
 
-    const hasData = data.some((d) => d.value > 0)
+    const data = SENTIMENTS.map((key) => ({
+        type: SENTIMENT_CONFIG[key].label,
+        value: sentimentDistribution[key]?.count ?? 0,
+        percentage: sentimentDistribution[key]?.percentage ?? 0,
+    }))
+    const total = data.reduce((sum, d) => sum + d.value, 0)
 
     const config = {
-        data,
+        data: data.filter((d) => d.value > 0),
         angleField: 'value',
         colorField: 'type',
-        color: data.map((d) => d.color),
-        radius: 0.8,
+        innerRadius: 0.62,
+        radius: 0.9,
+        scale: { color: SENTIMENT_COLOR_SCALE },
+        style: { stroke: '#fff', lineWidth: 2, cursor: 'pointer' },
         label: {
-            type: 'outer',
-            content: ({ type, value, percent }) =>
-                `${type}\n${value} (${(percent * 100).toFixed(1)}%)`,
-            style: { fontSize: 12 },
+            text: (d) => `${d.percentage.toFixed(1)}%`,
+            position: 'outside',
+            connector: true,
+            style: { fontSize: 13, fontWeight: 600 },
         },
         legend: {
-            position: 'bottom',
+            color: { position: 'bottom', layout: { justifyContent: 'center' }, itemMarker: 'circle' },
         },
         tooltip: {
-            formatter: (datum) => ({
-                name: datum.type,
-                value: `${datum.value} đánh giá`,
-            }),
+            title: 'type',
+            items: [{ channel: 'y', name: 'Số đánh giá' }],
         },
-        interactions: [{ type: 'element-active' }],
+        annotations: [
+            {
+                type: 'text',
+                style: {
+                    text: `${total.toLocaleString('vi-VN')}\nđánh giá`,
+                    x: '50%',
+                    y: '46%',
+                    textAlign: 'center',
+                    fontSize: 22,
+                    fontWeight: 700,
+                    fill: '#262626',
+                    lineHeight: 26,
+                },
+            },
+        ],
+        onReady: ({ chart }) => {
+            chart.on('element:click', (event) => {
+                const key = sentimentKeyFromLabel(event.data?.data?.type)
+                if (key) onSelectRef.current?.(key)
+            })
+        },
     }
 
     return (
-        <Card
-            title="Phân Bố Cảm Xúc"
-            style={{ borderRadius: 8, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}
-        >
-            {hasData ? (
-                <Pie {...config} height={300} />
+        <Card title="Phân bố cảm xúc" style={CARD_STYLE}>
+            {total > 0 ? (
+                <Pie {...config} height={320} />
             ) : (
-                <Empty description="Chưa có dữ liệu" style={{ padding: '40px 0' }} />
+                <Empty description="Chưa có dữ liệu" style={{ padding: '60px 0' }} />
             )}
         </Card>
     )

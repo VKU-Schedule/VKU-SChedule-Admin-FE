@@ -1,35 +1,46 @@
-import { Card, Statistic } from 'antd'
+import { Card, Progress, Statistic } from 'antd'
+import { CARD_STYLE } from './constants'
 
 /**
- * StatsCard - Hiển thị một thống kê đơn lẻ với tiêu đề, giá trị và phần trăm tùy chọn
+ * StatsCard - Một số liệu: tiêu đề, giá trị, phần trăm (kèm thanh tỉ lệ) tùy chọn.
  *
- * @param {string} title - Tiêu đề thẻ thống kê
- * @param {number} value - Giá trị thống kê
- * @param {number|null} percentage - Phần trăm (tùy chọn)
- * @param {string} valueStyle - Style cho giá trị (tùy chọn)
- * @param {React.ReactNode} prefix - Icon hoặc nội dung trước giá trị (tùy chọn)
+ * @param {string} title - Tiêu đề thẻ
+ * @param {number} value - Giá trị
+ * @param {number|null} percentage - Phần trăm trên tổng (tùy chọn)
+ * @param {string} color - Màu của giá trị và thanh tỉ lệ
+ * @param {React.ReactNode} prefix - Icon trước giá trị (tùy chọn)
+ * @param {function} onClick - Bấm thẻ (tùy chọn)
+ * @param {boolean} active - Thẻ đang được chọn làm bộ lọc
  */
-const StatsCard = ({ title, value, percentage = null, valueStyle = {}, prefix = null }) => {
-    return (
-        <Card
-            style={{ borderRadius: 8, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}
-            styles={{ body: { padding: '20px 24px' } }}
-        >
-            <Statistic
-                title={<span style={{ fontSize: 14, color: '#666' }}>{title}</span>}
-                value={value ?? 0}
-                prefix={prefix}
-                valueStyle={{ fontSize: 28, fontWeight: 700, ...valueStyle }}
-                suffix={
-                    percentage != null ? (
-                        <span style={{ fontSize: 14, fontWeight: 400, color: '#888', marginLeft: 4 }}>
-                            ({percentage.toFixed(1)}%)
-                        </span>
-                    ) : null
-                }
-            />
-        </Card>
-    )
-}
+const StatsCard = ({ title, value, percentage = null, color = '#1677ff', prefix = null, onClick, active = false }) => (
+    <Card
+        hoverable={!!onClick}
+        onClick={onClick}
+        style={{ ...CARD_STYLE, borderTop: `3px solid ${color}`, outline: active ? `2px solid ${color}` : 'none' }}
+        styles={{ body: { padding: '18px 22px' } }}
+    >
+        <Statistic
+            title={<span style={{ fontSize: 14, color: '#595959' }}>{title}</span>}
+            value={value ?? 0}
+            prefix={prefix}
+            groupSeparator="."
+            valueStyle={{ fontSize: 28, fontWeight: 700, color }}
+            suffix={
+                percentage != null ? (
+                    <span style={{ fontSize: 14, fontWeight: 500, color: '#8c8c8c', marginLeft: 4 }}>
+                        {percentage.toFixed(1)}%
+                    </span>
+                ) : null
+            }
+        />
+        <Progress
+            percent={percentage ?? 100}
+            showInfo={false}
+            strokeColor={color}
+            size="small"
+            style={{ margin: '8px 0 0', visibility: percentage == null ? 'hidden' : 'visible' }}
+        />
+    </Card>
+)
 
 export default StatsCard
