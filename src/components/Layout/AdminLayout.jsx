@@ -81,7 +81,13 @@ const AdminLayout = () => {
 
     return (
         <Layout style={{ minHeight: '100vh' }}>
-            <Sider collapsible collapsed={collapsed} onCollapse={setCollapsed}>
+            {/* Sidebar đứng yên khi cuộn trang: chỉ phần nội dung bên phải cuộn */}
+            <Sider
+                collapsible
+                collapsed={collapsed}
+                onCollapse={setCollapsed}
+                style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'auto' }}
+            >
                 <div style={{
                     height: 64,
                     display: 'flex',
@@ -103,6 +109,10 @@ const AdminLayout = () => {
             </Sider>
             <Layout>
                 <Header style={{
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 10,
+                    boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
                     padding: '0 24px',
                     background: '#fff',
                     display: 'flex',
